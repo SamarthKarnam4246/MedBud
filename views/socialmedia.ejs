@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthHub - Expert Health & Wellness Feed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3b9dd4;
+            --secondary-color: #7fb800;
+            --accent-color: #e74c3c;
+            --dark: #1a1a1a;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --border-color: #e1e8ed;
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --like-color: #e74c3c;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 935px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-bar {
+            flex: 0 0 250px;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 8px 32px 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 24px;
+        }
+
+        .nav-icons span {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .nav-icons span:hover {
+            transform: scale(1.1);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 935px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+
+        /* Feed */
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Post Card */
+        .post-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .post-header {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .doctor-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .doctor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .doctor-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .doctor-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        .doctor-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .post-options {
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            background: var(--bg-light);
+        }
+
+        .post-actions {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn.liked {
+            color: var(--like-color);
+            animation: likeAnimation 0.5s ease;
+        }
+
+        @keyframes likeAnimation {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        .likes-count {
+            padding: 0 16px 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .post-content {
+            padding: 0 16px 12px;
+        }
+
+        .post-caption {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .post-caption strong {
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .tag {
+            background: var(--bg-light);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .post-time {
+            padding: 0 16px 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Doctor Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+        }
+
+        .doctor-profile {
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .doctor-profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 36px;
+            margin: 0 auto 20px;
+        }
+
+        .doctor-profile h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .qualification {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .experience-badge {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .specialties {
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: 8px;
+        }
+
+        .specialties h4 {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .specialty-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .specialty-tag {
+            background: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .booking-section {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .booking-section h4 {
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 157, 212, 0.1);
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 90px;
+            height: fit-content;
+        }
+
+        .sidebar-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-card h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: var(--dark);
+        }
+
+        .trending-topic {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .trending-topic:last-child {
+            border-bottom: none;
+        }
+
+        .trending-topic:hover {
+            background: var(--bg-light);
+            padding-left: 8px;
+        }
+
+        .trending-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .trending-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 935px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .search-bar {
+                display: none;
+            }
+
+            .header-content {
+                padding: 0 12px;
+            }
+
+            .main-container {
+                padding: 0;
+                margin: 20px 0;
+                gap: 20px;
+            }
+
+            .post-card {
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+
+            .modal-content {
+                width: 100%;
+                max-width: 100%;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🏥 HealthHub</div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search health topics...">
+            </div>
+            <div class="nav-icons">
+                <span>🏠</span>
+                <span>💬</span>
+                <span>🔔</span>
+                <span>👤</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Feed -->
+        <div class="feed" id="feed">
+            <!-- Posts will be dynamically inserted here -->
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <h3>Trending Health Topics</h3>
+                <div class="trending-topic">
+                    <div class="trending-title">#BrainHealth</div>
+                    <div class="trending-count">2.5K posts</div>
+                </div>
+                <div class="trending-topic">
+                    <div class="trending-title">#Nutrition2025</div>
+                    <div class="trending-count">1.8K posts</div>
+                </div>
+                <div class="trending-topic">
+                    <div class="trending-title">#MindfulEating</div>
+                    <div class="trending-count">1.2K posts</div>
+                </div>
+                <div class="trending-topic">
+                    <div class="trending-title">#FitnessGoals</div>
+                    <div class="trending-count">3.4K posts</div>
+                </div>
+                <div class="trending-topic">
+                    <div class="trending-title">#MentalClarity</div>
+                    <div class="trending-count">950 posts</div>
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <h3>💡 Quick Health Tips</h3>
+                <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                    Stay hydrated, get 7-8 hours of sleep, and include omega-3 rich foods in your diet for better brain health!
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Doctor Profile Modal -->
+    <div class="modal" id="doctorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Doctor Profile</h2>
+                <button class="close-modal" onclick="closeModal()">×</button>
+            </div>
+            <div class="doctor-profile" id="doctorProfileContent">
+                <!-- Doctor profile will be dynamically inserted -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for doctors and posts
+        const doctors = [
+            {
+                id: 1,
+                name: "Dr. Priya Sharma",
+                initials: "PS",
+                title: "Clinical Nutritionist",
+                qualification: "MSc Nutrition, PhD Clinical Dietetics",
+                experience: "15+ Years Experience",
+                specialties: ["Weight Management", "Diabetes Care", "Sports Nutrition", "Gut Health"],
+                bio: "Award-winning nutritionist specializing in evidence-based dietary interventions."
+            },
+            {
+                id: 2,
+                name: "Dr. Rajesh Kumar",
+                initials: "RK",
+                title: "Fitness Medicine Specialist",
+                qualification: "MD Sports Medicine, CSCS",
+                experience: "12+ Years Experience",
+                specialties: ["Exercise Physiology", "Injury Prevention", "Athletic Performance", "Rehabilitation"],
+                bio: "Former Olympic team physician with expertise in fitness and performance optimization."
+            },
+            {
+                id: 3,
+                name: "Dr. Anita Desai",
+                initials: "AD",
+                title: "Neurologist & Brain Health Expert",
+                qualification: "MD Neurology, Fellowship in Cognitive Health",
+                experience: "18+ Years Experience",
+                specialties: ["Brain Fog Treatment", "Cognitive Enhancement", "Memory Improvement", "Stress Management"],
+                bio: "Leading researcher in brain health and cognitive optimization strategies."
+            },
+            {
+                id: 4,
+                name: "Dr. Vikram Patel",
+                initials: "VP",
+                title: "Integrative Medicine Physician",
+                qualification: "MBBS, MD Integrative Medicine",
+                experience: "10+ Years Experience",
+                specialties: ["Holistic Nutrition", "Lifestyle Medicine", "Preventive Care", "Wellness Coaching"],
+                bio: "Combines traditional medicine with evidence-based nutrition and lifestyle interventions."
+            },
+            {
+                id: 5,
+                name: "Dr. Meera Nair",
+                initials: "MN",
+                title: "Registered Dietitian",
+                qualification: "RD, MSc Food Science",
+                experience: "8+ Years Experience",
+                specialties: ["Plant-Based Nutrition", "Food Allergies", "Meal Planning", "Nutritional Counseling"],
+                bio: "Passionate about making healthy eating accessible and enjoyable for everyone."
+            }
+        ];
+
+        const posts = [
+            {
+                doctorId: 1,
+                image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800",
+                caption: "5 Brain-Boosting Foods You Should Eat Daily! 🧠 Including omega-3 rich fish, blueberries, nuts, dark chocolate, and green leafy vegetables can significantly improve cognitive function and reduce brain fog. These foods are packed with antioxidants that protect your brain cells.",
+                likes: 1247,
+                tags: ["#BrainHealth", "#Nutrition", "#HealthyEating"],
+                time: "2 hours ago"
+            },
+            {
+                doctorId: 2,
+                image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800",
+                caption: "Morning Exercise: The Secret to Mental Clarity! 💪 Studies show that 30 minutes of morning exercise increases BDNF (Brain-Derived Neurotrophic Factor), improving focus, memory, and mood throughout the day. Start your day right!",
+                likes: 892,
+                tags: ["#Fitness", "#MentalClarity", "#MorningRoutine"],
+                time: "5 hours ago"
+            },
+            {
+                doctorId: 3,
+                image: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=800",
+                caption: "Beat Brain Fog: 7 Science-Backed Strategies! 🌟 1. Stay hydrated 2. Get quality sleep 3. Reduce sugar intake 4. Practice mindfulness 5. Exercise regularly 6. Eat anti-inflammatory foods 7. Manage stress. Your brain will thank you!",
+                likes: 2156,
+                tags: ["#BrainFog", "#CognitiveHealth", "#Wellness"],
+                time: "8 hours ago"
+            },
+            {
+                doctorId: 4,
+                image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
+                caption: "The Mediterranean Diet: Your Path to Longevity! 🥗 Rich in fruits, vegetables, whole grains, olive oil, and lean proteins, this diet reduces inflammation, supports heart health, and enhances brain function. It's not a diet, it's a lifestyle!",
+                likes: 1653,
+                tags: ["#MediterraneanDiet", "#HealthyLiving", "#Longevity"],
+                time: "12 hours ago"
+            },
+            {
+                doctorId: 5,
+                image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800",
+                caption: "Plant-Based Power: Complete Protein Sources! 🌱 Contrary to myths, you CAN get complete proteins from plants! Quinoa, buckwheat, hemp seeds, chia seeds, and soy products contain all essential amino acids. Perfect for muscle building and recovery!",
+                likes: 978,
+                tags: ["#PlantBased", "#Protein", "#VeganNutrition"],
+                time: "1 day ago"
+            },
+            {
+                doctorId: 1,
+                image: "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=800",
+                caption: "Intermittent Fasting & Brain Health! ⏰ Research shows IF promotes autophagy, reduces inflammation, and enhances cognitive function. Try 16:8 fasting (16 hours fast, 8 hours eating window) for optimal results. Always consult before starting!",
+                likes: 1432,
+                tags: ["#IntermittentFasting", "#BrainHealth", "#Autophagy"],
+                time: "1 day ago"
+            },
+            {
+                doctorId: 3,
+                image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800",
+                caption: "Sleep & Memory Consolidation! 😴 During deep sleep, your brain consolidates memories and clears metabolic waste. Aim for 7-9 hours of quality sleep. Pro tip: Keep your bedroom cool (18-20°C) for better sleep quality and cognitive performance.",
+                likes: 1876,
+                tags: ["#SleepScience", "#Memory", "#BrainHealth"],
+                time: "2 days ago"
+            }
+        ];
+
+        // Initialize posts
+        function initializeFeed() {
+            const feedContainer = document.getElementById('feed');
+            posts.forEach((post, index) => {
+                const doctor = doctors.find(d => d.id === post.doctorId);
+                const postElement = createPostElement(post, doctor, index);
+                feedContainer.appendChild(postElement);
+            });
+        }
+
+        // Create post element
+        function createPostElement(post, doctor, index) {
+            const article = document.createElement('article');
+            article.className = 'post-card';
+            article.style.animationDelay = `${index * 0.1}s`;
+
+            article.innerHTML = `
+                <div class="post-header">
+                    <div class="doctor-info" onclick="openDoctorProfile(${doctor.id})">
+                        <div class="doctor-avatar">${doctor.initials}</div>
+                        <div class="doctor-details">
+                            <div class="doctor-name">${doctor.name}</div>
+                            <div class="doctor-title">${doctor.title}</div>
+                        </div>
+                    </div>
+                    <div class="post-options">⋯</div>
+                </div>
+                
+                <img src="${post.image}" alt="Post image" class="post-image">
+                
+                <div class="post-actions">
+                    <button class="action-btn like-btn" onclick="toggleLike(this)">
+                        <span class="heart-icon">🤍</span>
+                        <span class="like-count">${formatNumber(post.likes)}</span>
+                    </button>
+                    <button class="action-btn">💬</button>
+                    <button class="action-btn">📤</button>
+                    <button class="action-btn" style="margin-left: auto;">🔖</button>
+                </div>
+                
+                <div class="likes-count">${formatNumber(post.likes)} likes</div>
+                
+                <div class="post-content">
+                    <div class="post-caption">
+                        <strong>${doctor.name}</strong>
+                        ${post.caption}
+                    </div>
+                    <div class="post-tags">
+                        ${post.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="post-time">${post.time}</div>
+            `;
+
+            return article;
+        }
+
+        // Toggle like
+        function toggleLike(button) {
+            const heartIcon = button.querySelector('.heart-icon');
+            const likeCountSpan = button.querySelector('.like-count');
+            let currentCount = parseInt(likeCountSpan.textContent.replace('K', '000').replace('.', ''));
+            
+            if (button.classList.contains('liked')) {
+                button.classList.remove('liked');
+                heartIcon.textContent = '🤍';
+                currentCount--;
+            } else {
+                button.classList.add('liked');
+                heartIcon.textContent = '❤️';
+                currentCount++;
+            }
+            
+            likeCountSpan.textContent = formatNumber(currentCount);
+            
+            // Update likes count below
+            const likesCountDiv = button.closest('.post-card').querySelector('.likes-count');
+            likesCountDiv.textContent = `${formatNumber(currentCount)} likes`;
+        }
+
+        // Open doctor profile modal
+        function openDoctorProfile(doctorId) {
+            const doctor = doctors.find(d => d.id === doctorId);
+            const modal = document.getElementById('doctorModal');
+            const profileContent = document.getElementById('doctorProfileContent');
+            
+            profileContent.innerHTML = `
+                <div class="doctor-profile-avatar">${doctor.initials}</div>
+                <h3>${doctor.name}</h3>
+                <div class="qualification">${doctor.qualification}</div>
+                <div class="experience-badge">${doctor.experience}</div>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">${doctor.bio}</p>
+                
+                <div class="specialties">
+                    <h4>Specializations</h4>
+                    <div class="specialty-list">
+                        ${doctor.specialties.map(s => `<span class="specialty-tag">${s}</span>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="booking-section">
+                    <h4>📅 Book a Consultation</h4>
+                    
+                    <div class="form-group">
+                        <label>Consultation Type</label>
+                        <select id="consultationType">
+                            <option value="">Select consultation type</option>
+                            <option value="video">Video Consultation - ₹1500</option>
+                            <option value="clinic">In-Clinic Visit - ₹2000</option>
+                            <option value="followup">Follow-up (30 min) - ₹800</option>
+                            <option value="emergency">Emergency Consultation - ₹3000</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Preferred Date</label>
+                        <input type="date" id="consultationDate" min="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Preferred Time Slot</label>
+                        <select id="timeSlot">
+                            <option value="">Select time slot</option>
+                            <option value="morning">Morning (9:00 AM - 12:00 PM)</option>
+                            <option value="afternoon">Afternoon (2:00 PM - 5:00 PM)</option>
+                            <option value="evening">Evening (6:00 PM - 8:00 PM)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="patientName" placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="patientPhone" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                    
+                    <button class="book-btn" onclick="bookConsultation('${doctor.name}')">
+                        Confirm Booking
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('doctorModal').classList.remove('active');
+        }
+
+        // Book consultation
+        function bookConsultation(doctorName) {
+            const consultationType = document.getElementById('consultationType').value;
+            const date = document.getElementById('consultationDate').value;
+            const timeSlot = document.getElementById('timeSlot').value;
+            const patientName = document.getElementById('patientName').value;
+            const phone = document.getElementById('patientPhone').value;
+            
+            if (!consultationType || !date || !timeSlot || !patientName || !phone) {
+                alert('⚠️ Please fill in all fields to complete your booking.');
+                return;
+            }
+            
+            const consultationTypes = {
+                'video': 'Video Consultation - ₹1500',
+                'clinic': 'In-Clinic Visit - ₹2000',
+                'followup': 'Follow-up - ₹800',
+                'emergency': 'Emergency Consultation - ₹3000'
+            };
+            
+            const timeSlots = {
+                'morning': 'Morning (9:00 AM - 12:00 PM)',
+                'afternoon': 'Afternoon (2:00 PM - 5:00 PM)',
+                'evening': 'Evening (6:00 PM - 8:00 PM)'
+            };
+            
+            alert(`✅ Booking Confirmed!\n\n👨‍⚕️ Doctor: ${doctorName}\n📋 Type: ${consultationTypes[consultationType]}\n📅 Date: ${new Date(date).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}\n⏰ Time: ${timeSlots[timeSlot]}\n\n👤 Patient: ${patientName}\n📱 Phone: ${phone}\n\n🎉 You will receive a confirmation message shortly!\n💳 Payment link will be sent via SMS.`);
+            
+            closeModal();
+        }
+
+        // Format number
+        function formatNumber(num) {
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Close modal on outside click
+        document.getElementById('doctorModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', initializeFeed);
+    </script>
+</body>
+</html>

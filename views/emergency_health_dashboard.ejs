@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Health Monitor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a0000 0%, #330000 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 15px;
+            border: 2px solid #ff0000;
+        }
+
+        h1 {
+            color: #ff3333;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .settings-panel {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #ff3333;
+        }
+
+        .settings-group {
+            margin-bottom: 25px;
+        }
+
+        .settings-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #ffaaaa;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .settings-group input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ff3333;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #ff0000;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .emergency-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff0000 0%, #cc0000 100%);
+            border: 5px solid #ff3333;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 30px auto;
+            display: block;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            transition: all 0.3s;
+        }
+
+        .emergency-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.9);
+        }
+
+        .emergency-button:active {
+            transform: scale(0.95);
+        }
+
+        #emergencySection {
+            display: none;
+            margin-top: 30px;
+        }
+
+        #map {
+            height: 400px;
+            border-radius: 15px;
+            border: 3px solid #ff3333;
+            margin-bottom: 20px;
+        }
+
+        .alerts-panel {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ff3333;
+        }
+
+        .alert-item {
+            background: rgba(255, 0, 0, 0.2);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #ff0000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .alert-icon {
+            font-size: 2em;
+        }
+
+        .alert-content h3 {
+            color: #ff6666;
+            margin-bottom: 5px;
+        }
+
+        .alert-content p {
+            color: #ffaaaa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .critical {
+            background: #ff0000;
+            color: white;
+        }
+
+        .warning {
+            background: #ff9900;
+            color: white;
+        }
+
+        .normal {
+            background: #00cc00;
+            color: white;
+        }
+
+        .save-button {
+            background: #ff0000;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .save-button:hover {
+            background: #cc0000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .ambulance-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .ambulance-info h3 {
+            color: #ff6666;
+            margin-bottom: 10px;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚨 Emergency Health Monitor</h1>
+            <p>Real-time health monitoring & emergency response system</p>
+        </header>
+
+        <div class="settings-panel">
+            <h2 style="color: #ff6666; margin-bottom: 20px;">⚙️ Emergency Settings</h2>
+            
+            <div class="settings-group">
+                <label>
+                    🚑 Automatically Call Ambulance for Critical Alerts
+                </label>
+                <div class="toggle-switch">
+                    <label class="switch">
+                        <input type="checkbox" id="autoAmbulance">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Enable automatic ambulance dispatch</span>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <label for="emergencyContact">
+                    📞 Emergency Contact Number
+                </label>
+                <input type="tel" id="emergencyContact" placeholder="+91 98765 43210">
+                <small style="color: #ffaaaa; display: block; margin-top: 5px;">
+                    This person will be notified for missed medications and all emergencies
+                </small>
+            </div>
+
+            <button class="save-button" onclick="saveSettings()">💾 Save Settings</button>
+        </div>
+
+        <div style="text-align: center;">
+            <h2 style="color: #ff6666; margin-bottom: 20px;">Emergency Assistance</h2>
+            <button class="emergency-button pulse" onclick="triggerEmergency()">
+                🚨<br>EMERGENCY<br>CALL
+            </button>
+            <p style="color: #ffaaaa;">Press for immediate emergency response</p>
+        </div>
+
+        <div id="emergencySection">
+            <div id="map"></div>
+            
+            <div class="ambulance-info">
+                <h3>🚑 Ambulance Dispatched</h3>
+                <p><strong>ETA:</strong> <span id="eta">5 minutes</span></p>
+                <p><strong>Unit ID:</strong> AMB-7834</p>
+                <p><strong>Status:</strong> <span class="status-badge normal">En Route</span></p>
+            </div>
+
+            <div class="alerts-panel">
+                <h2 style="color: #ff6666; margin-bottom: 15px;">⚠️ Current Health Alerts</h2>
+                
+                <div class="alert-item">
+                    <div class="alert-icon">💓</div>
+                    <div class="alert-content">
+                        <h3>Heart Rate Alert</h3>
+                        <p>Current: 125 BPM | Normal Range: 60-100 BPM</p>
+                        <span class="status-badge critical">CRITICAL</span>
+                    </div>
+                </div>
+
+                <div class="alert-item">
+                    <div class="alert-icon">🩸</div>
+                    <div class="alert-content">
+                        <h3>Blood Glucose Level</h3>
+                        <p>Current: 220 mg/dL | Normal Range: 70-130 mg/dL</p>
+                        <span class="status-badge warning">WARNING</span>
+                    </div>
+                </div>
+
+                <div class="alert-item">
+                    <div class="alert-icon">🌡️</div>
+                    <div class="alert-content">
+                        <h3>Body Temperature</h3>
+                        <p>Current: 38.5°C | Normal: 36.5-37.5°C</p>
+                        <span class="status-badge warning">WARNING</span>
+                    </div>
+                </div>
+
+                <div class="alert-item">
+                    <div class="alert-icon">💊</div>
+                    <div class="alert-content">
+                        <h3>Medication Reminder</h3>
+                        <p>Missed: Blood pressure medication (2:00 PM)</p>
+                        <span class="status-badge warning">MISSED</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script>
+        let map;
+        let userMarker;
+        let ambulanceMarker;
+
+        function saveSettings() {
+            const autoAmbulance = document.getElementById('autoAmbulance').checked;
+            const emergencyContact = document.getElementById('emergencyContact').value;
+
+            if (!emergencyContact) {
+                alert('Please enter an emergency contact number!');
+                return;
+            }
+
+            // Save to backend/database here
+            alert('✅ Settings saved successfully!');
+        }
+
+        function triggerEmergency() {
+            document.getElementById('emergencySection').style.display = 'block';
+            
+            // Initialize map if not already done
+            if (!map) {
+                initMap();
+            }
+
+            // Simulate emergency call
+            const contact = document.getElementById('emergencyContact').value || 'Emergency Contact';
+            alert(`🚨 EMERGENCY ACTIVATED!\n\n✓ Ambulance dispatched\n✓ Notifying: ${contact}\n✓ Sharing live location`);
+
+            // Simulate ambulance movement
+            simulateAmbulanceMovement();
+        }
+
+        function initMap() {
+            // User's current location (example coordinates)
+            const userLat = 12.9716;
+            const userLng = 77.5946;
+
+            map = L.map('map').setView([userLat, userLng], 14);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Custom red icon for user
+            const userIcon = L.divIcon({
+                className: 'custom-icon',
+                html: '<div style="background: red; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px red;"></div>',
+                iconSize: [30, 30]
+            });
+
+            // User marker
+            userMarker = L.marker([userLat, userLng], {icon: userIcon}).addTo(map)
+                .bindPopup('<b>Your Location</b><br>Emergency assistance requested').openPopup();
+
+            // Ambulance location (nearby)
+            const ambulanceLat = userLat + 0.02;
+            const ambulanceLng = userLng + 0.015;
+
+            const ambulanceIcon = L.divIcon({
+                className: 'ambulance-icon',
+                html: '<div style="font-size: 30px;">🚑</div>',
+                iconSize: [30, 30]
+            });
+
+            ambulanceMarker = L.marker([ambulanceLat, ambulanceLng], {icon: ambulanceIcon}).addTo(map)
+                .bindPopup('<b>Ambulance AMB-7834</b><br>En route to your location');
+
+            // Draw route line
+            L.polyline([
+                [ambulanceLat, ambulanceLng],
+                [userLat, userLng]
+            ], {
+                color: 'red',
+                weight: 4,
+                opacity: 0.7,
+                dashArray: '10, 10'
+            }).addTo(map);
+        }
+
+        function simulateAmbulanceMovement() {
+            let eta = 5;
+            const etaElement = document.getElementById('eta');
+            
+            const interval = setInterval(() => {
+                eta--;
+                etaElement.textContent = eta + ' minutes';
+                
+                if (eta <= 0) {
+                    clearInterval(interval);
+                    etaElement.textContent = 'Arriving now!';
+                    alert('🚑 Ambulance has arrived at your location!');
+                }
+            }, 10000); // Update every 10 seconds for demo
+        }
+
+        // Simulate real-time health monitoring updates
+        setInterval(() => {
+            // Update health metrics randomly for demo
+            const alerts = document.querySelectorAll('.alert-item');
+            // This would be replaced with actual IoT device data
+        }, 5000);
+    </script>
+</body>
+</html>

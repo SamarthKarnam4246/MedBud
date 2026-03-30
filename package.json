@@ -1,0 +1,16 @@
+{
+  "name": "medibud",
+  "version": "1.0.0",
+  "description": "Medibud one stop solution to your halth concerens",
+  "license": "ISC",
+  "author": "Clasher",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  }
+}
